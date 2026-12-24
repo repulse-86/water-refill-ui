@@ -28,9 +28,7 @@ const useAuthStore = create(
     (set, get) => ({
       ...initialState,
 
-      get isAuthenticated() {
-        return Boolean(get().token);
-      },
+      isAuthenticated: () => Boolean(get().token),
 
       login: async (credentials) => {
         set({ status: 'loading', fieldErrors: null, message: null });
