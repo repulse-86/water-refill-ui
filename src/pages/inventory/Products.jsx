@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/shallow';
 import useProductsStore from '../../store/productsStore';
 import useSettingsStore from '../../store/settingsStore';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ProductsHeader from './components/ProductsHeader';
 import ProductsTable from './components/ProductsTable';
-import ProductFormModal from './components/ProductFormModal';
 import ProductDeleteDialog from './components/ProductDeleteDialog';
 
 export default function Products() {
@@ -36,9 +36,7 @@ export default function Products() {
   );
 
   const currency = useSettingsStore((state) => state.settings?.currency ?? 'PHP');
-  const [isOpen, setIsOpen] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [editingProduct, setEditingProduct] = useState(null);
+  const navigate = useNavigate();
   const [deleting, setDeleting] = useState(null);
   const [restoring, setRestoring] = useState(null);
   const [permanentlyDeleting, setPermanentlyDeleting] = useState(null);
@@ -54,18 +52,12 @@ export default function Products() {
   }, [products.length, archivedProducts.length, status, viewMode, fetchProducts, fetchDeletedProducts]);
 
   const openAdd = () => {
-    setEditingId(null);
-    setEditingProduct(null);
-    setIsOpen(true);
+    navigate('/inventory/products/new');
   };
 
   const openEdit = (row) => {
-    setEditingId(row.id);
-    setEditingProduct(row);
-    setIsOpen(true);
+    navigate(`/inventory/products/${row.id}/edit`);
   };
-
-  const closeModal = () => setIsOpen(false);
 
   const handleDelete = async () => {
     if (!deleting) return;
@@ -101,14 +93,6 @@ export default function Products() {
         onDelete={setDeleting}
         onRestore={setRestoring}
         onPermanentDelete={setPermanentlyDeleting}
-      />
-
-      <ProductFormModal
-        isOpen={isOpen}
-        onClose={closeModal}
-        editingId={editingId}
-        initialData={editingProduct}
-        products={products}
       />
 
       {viewMode === 'active' && (

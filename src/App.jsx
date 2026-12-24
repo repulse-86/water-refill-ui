@@ -6,6 +6,7 @@ import Home from './pages/website/Home';
 import Dashboard from './pages/dashboard/Dashboard';
 import Settings from './pages/settings/Settings';
 import Products from './pages/inventory/Products';
+import ProductEditor from './pages/inventory/ProductEditor';
 import Customers from './pages/customers/Customers';
 import Orders from './pages/orders/Orders';
 import Delivery from './pages/delivery/Delivery';
@@ -38,6 +39,8 @@ function App() {
           <Route path="/reports" element={<Reports />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/inventory" element={<Products />} />
+          <Route path="/inventory/products/new" element={<ProductEditor />} />
+          <Route path="/inventory/products/:id/edit" element={<ProductEditor />} />
         </Route>
       </Routes>
     </BrowserRouter>
