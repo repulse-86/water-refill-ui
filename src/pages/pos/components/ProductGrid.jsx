@@ -67,8 +67,9 @@ export default function ProductGrid({ products, currency }) {
         >
           {visible.map((product) => {
             const stock = Number(product.stock_quantity);
-            const outOfStock = stock <= 0;
-            const lowStock = !outOfStock && stock <= Number(product.reorder_point);
+            const isRefill = product.type === 'water_refill';
+            const outOfStock = !isRefill && stock <= 0;
+            const lowStock = !isRefill && !outOfStock && stock <= Number(product.reorder_point);
             const qty = cartMap[product.id] ?? 0;
             const inCart = qty > 0;
             const badge = typeBadge[product.type] ?? typeBadge.accessory;
@@ -85,11 +86,13 @@ export default function ProductGrid({ products, currency }) {
                 ? 'text-amber-600'
                 : 'text-slate-400';
 
-            const statusText = outOfStock
-              ? 'Out of stock'
-              : lowStock
-                ? `Low stock · ${stock} left`
-                : `${stock} in stock`;
+            const statusText = isRefill
+              ? 'Made to order'
+              : outOfStock
+                ? 'Out of stock'
+                : lowStock
+                  ? `Low stock · ${stock} left`
+                  : `${stock} in stock`;
 
             return (
               <motion.button

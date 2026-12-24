@@ -74,7 +74,7 @@ export function computePendingOrders(orders) {
 
 export function computeLowStock(products) {
   return (products || [])
-    .filter((p) => Number(p.stock_quantity) <= Number(p.reorder_point))
+    .filter((p) => p.type !== 'water_refill' && Number(p.stock_quantity) <= Number(p.reorder_point))
     .map((p) => ({
       id: p.id,
       name: p.name,

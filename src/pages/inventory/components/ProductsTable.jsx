@@ -36,11 +36,16 @@ export default function ProductsTable({ products, currency, isLoading, viewMode 
       accessorKey: 'stock_quantity',
       header: 'Stock',
       render: (value, row) => {
+        if (row.type === 'water_refill') return <Badge variant="slate">Made to order</Badge>;
         const isLow = Number(value) <= Number(row.reorder_point);
         return isLow ? <span className="font-medium text-red-600">{value} (low)</span> : value;
       },
     },
-    { accessorKey: 'reorder_point', header: 'Reorder At' },
+    {
+      accessorKey: 'reorder_point',
+      header: 'Reorder At',
+      render: (value, row) => (row.type === 'water_refill' ? '—' : value),
+    },
   ];
 
   const columns = [

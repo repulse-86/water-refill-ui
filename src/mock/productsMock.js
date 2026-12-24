@@ -102,7 +102,9 @@ export async function applySaleEffects(items) {
   await delay(200);
   (items || []).forEach((item) => {
     const product = findProduct(item.product_id);
-    deductStock(item.product_id, item.quantity);
+    if (product?.type !== 'water_refill') {
+      deductStock(item.product_id, item.quantity);
+    }
     const components = product?.components || billOfMaterials[Number(item.product_id)] || [];
     components.forEach((component) => deductStock(component.component_id, component.quantity * Number(item.quantity)));
   });
@@ -128,17 +130,19 @@ const validate = (payload = {}, excludeId = null) => {
     errors.price = ['The price must be a positive number.'];
   }
 
+  const isRefill = payload.type === 'water_refill';
+
   const stock = Number(payload.stock_quantity);
-  if (payload.stock_quantity === '' || Number.isNaN(stock) || stock < 0) {
+  if (!isRefill && (payload.stock_quantity === '' || Number.isNaN(stock) || stock < 0)) {
     errors.stock_quantity = ['The stock quantity must be a positive number.'];
   }
 
   const reorder = Number(payload.reorder_point);
-  if (payload.reorder_point === '' || Number.isNaN(reorder) || reorder < 0) {
+  if (!isRefill && (payload.reorder_point === '' || Number.isNaN(reorder) || reorder < 0)) {
     errors.reorder_point = ['The reorder point must be a positive number.'];
   }
 
-  if (payload.type === 'water_refill') {
+  if (isRefill) {
     const volume = Number(payload.volume_gallons);
     if (payload.volume_gallons === '' || Number.isNaN(volume) || volume <= 0) {
       errors.volume_gallons = ['The volume must be a positive number.'];
@@ -192,8 +196,8 @@ export async function createProduct(payload) {
     type: payload.type,
     volume_gallons: payload.type === 'water_refill' ? Number(payload.volume_gallons) : null,
     price: Number(payload.price),
-    stock_quantity: Number(payload.stock_quantity),
-    reorder_point: Number(payload.reorder_point),
+    stock_quantity: payload.type === 'water_refill' ? 0 : Number(payload.stock_quantity ?? 0),
+    reorder_point: payload.type === 'water_refill' ? 0 : Number(payload.reorder_point ?? 0),
     image: payload.image ?? null,
     components,
   };
@@ -224,8 +228,8 @@ export async function updateProduct(id, payload) {
     type: payload.type,
     volume_gallons: payload.type === 'water_refill' ? Number(payload.volume_gallons) : null,
     price: Number(payload.price),
-    stock_quantity: Number(payload.stock_quantity),
-    reorder_point: Number(payload.reorder_point),
+    stock_quantity: payload.type === 'water_refill' ? 0 : Number(payload.stock_quantity ?? 0),
+    reorder_point: payload.type === 'water_refill' ? 0 : Number(payload.reorder_point ?? 0),
     image: payload.image ?? null,
     components: payload.components === undefined ? mockProducts[index].components : normalizeComponents(payload.components, id),
   };
